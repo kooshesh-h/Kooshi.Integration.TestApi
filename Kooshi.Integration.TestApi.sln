@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kooshi.Integration.TestApi", "src\Kooshi.Integration.TestApi\Kooshi.Integration.TestApi.csproj", "{2C77D66F-825F-49B2-9702-646B45892762}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kooshi.Integration.TestApi.Tests", "tests\Kooshi.Integration.TestApi.Tests\Kooshi.Integration.TestApi.Tests.csproj", "{B41EA43E-3304-4AB5-9A52-DDB5CF27D630}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2C77D66F-825F-49B2-9702-646B45892762}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2C77D66F-825F-49B2-9702-646B45892762}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2C77D66F-825F-49B2-9702-646B45892762}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2C77D66F-825F-49B2-9702-646B45892762}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B41EA43E-3304-4AB5-9A52-DDB5CF27D630}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B41EA43E-3304-4AB5-9A52-DDB5CF27D630}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B41EA43E-3304-4AB5-9A52-DDB5CF27D630}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B41EA43E-3304-4AB5-9A52-DDB5CF27D630}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
