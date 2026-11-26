@@ -14,7 +14,15 @@ dotnet run --project .\src\Kooshi.Integration.TestApi
 
 ## Bank of Cyprus configuration
 
-Set secrets outside source control. The client is only registered with a base address when `BankOfCyprus__BaseUrl` is configured.
+Set secrets outside source control. For local development, initialize the existing User Secrets ID and set the values below (substitute your Bank of Cyprus sandbox credentials):
+
+```powershell
+dotnet user-secrets set "BankOfCyprus:BaseUrl" "https://sandbox-apis.bankofcyprus.com/" --project .\src\Kooshi.Integration.TestApi
+dotnet user-secrets set "BankOfCyprus:ClientId" "<client-id>" --project .\src\Kooshi.Integration.TestApi
+dotnet user-secrets set "BankOfCyprus:ClientSecret" "<client-secret>" --project .\src\Kooshi.Integration.TestApi
+```
+
+For a VPS or other hosted environment, supply the same configuration through environment variables:
 
 ```powershell
 $env:BankOfCyprus__BaseUrl = "https://<verified-sandbox-host>/"
@@ -22,4 +30,6 @@ $env:BankOfCyprus__ClientId = "<client-id>"
 $env:BankOfCyprus__ClientSecret = "<client-secret>"
 ```
 
-Use verified Bank of Cyprus documentation before adding any request path, headers, scopes, or authentication flow.
+The development-only authentication probe is `POST /api/hackathon/boc/auth/test`. It verifies a client-credentials token request and returns metadata only; it never returns the access token.
+
+The application token is cached in memory and refreshed 60 seconds before it expires. Never add credentials or access tokens to source control, logs, or diagnostics.

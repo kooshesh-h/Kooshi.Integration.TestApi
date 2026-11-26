@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Kooshi.Integration.TestApi.Features.Hackathon.BankOfCyprus.Auth;
 
 namespace Kooshi.Integration.TestApi.Features.Hackathon.BankOfCyprus;
 
@@ -16,11 +17,18 @@ public static class BankOfCyprusServiceCollectionExtensions
         services.AddHttpClient(HttpClientName, (serviceProvider, client) =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<BankOfCyprusOptions>>().Value;
-            if (Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var baseAddress))
+            if (Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var baseAddress) &&
+                Uri.UriSchemeHttps.Equals(baseAddress.Scheme, StringComparison.OrdinalIgnoreCase))
             {
-                client.BaseAddress = baseAddress;
+                // Requests in this integration are rooted at the configured API host.
+                // Discarding a path in BaseUrl prevents Uri resolution from changing the
+                // OAuth endpoint when a configuration value omits a trailing slash.
+                client.BaseAddress = new Uri(baseAddress.GetLeftPart(UriPartial.Authority));
             }
         });
+
+        services.AddMemoryCache();
+        services.AddSingleton<IBankOfCyprusTokenService, BankOfCyprusTokenService>();
 
         return services;
     }
