@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Kooshi.Integration.TestApi.Features.Hackathon.BankOfCyprus.Auth;
+using Kooshi.Integration.TestApi.Features.Hackathon.BankOfCyprus.Accounts;
 using Kooshi.Integration.TestApi.Features.Hackathon.BankOfCyprus.Subscriptions;
 
 namespace Kooshi.Integration.TestApi.Features.Hackathon.BankOfCyprus;
@@ -30,7 +31,9 @@ public static class BankOfCyprusServiceCollectionExtensions
 
         services.AddMemoryCache();
         services.AddSingleton<IBankOfCyprusTokenService, BankOfCyprusTokenService>();
+        services.AddSingleton<IBankOfCyprusAuthorizationService, BankOfCyprusAuthorizationService>();
         services.AddSingleton<IBankOfCyprusSubscriptionService, BankOfCyprusSubscriptionService>();
+        services.AddSingleton<IBankOfCyprusAccountsService, BankOfCyprusAccountsService>();
 
         return services;
     }
