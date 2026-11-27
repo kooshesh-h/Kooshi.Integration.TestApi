@@ -43,8 +43,19 @@ builder.Services.AddSwaggerGen(options =>
 });
 builder.Services.AddBankOfCyprusIntegration(builder.Configuration);
 builder.Services.AddMockCardDemo(builder.Configuration);
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(DemoMockCorsPolicy.Name, policy => policy
+        .WithOrigins(DemoMockCorsPolicy.AllowedOrigins)
+        .WithMethods("GET", "POST", "OPTIONS")
+        .WithHeaders("Content-Type", "X-Demo-Api-Key", "X-Demo-Customer-Session"));
+});
 
 var app = builder.Build();
+
+// This middleware applies CORS only when an endpoint opts into the named policy below.
+// It handles preflight requests before the mock endpoints' API-key and session filters run.
+app.UseCors();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Demo"))
 {
@@ -61,7 +72,8 @@ var demoCardsOptions = app.Services.GetRequiredService<IOptions<DemoCardsOptions
 if (demoCardsOptions.IsEnabledFor(app.Environment.EnvironmentName))
 {
     var demoAuth = app.MapGroup("/v1/mock/auth")
-        .WithTags("Demo mock authentication");
+        .WithTags("Demo mock authentication")
+        .RequireCors(DemoMockCorsPolicy.Name);
     demoAuth.AddEndpointFilter(new DemoApiKeyEndpointFilter(demoCardsOptions.ApiKey!));
 
     demoAuth.MapPost("/login", (DemoCustomerLoginRequest request, IDemoCustomerSessionService sessions) =>
@@ -77,7 +89,8 @@ if (demoCardsOptions.IsEnabledFor(app.Environment.EnvironmentName))
         .ProducesProblem(StatusCodes.Status401Unauthorized);
 
     var demoCards = app.MapGroup("/v1/mock/cards")
-        .WithTags("Demo mock cards");
+        .WithTags("Demo mock cards")
+        .RequireCors(DemoMockCorsPolicy.Name);
 
     // Minimal APIs do not need an authentication scheme here: this narrowly scoped demo key is
     // validated at the endpoint boundary and these routes are never mapped unless explicitly enabled.
