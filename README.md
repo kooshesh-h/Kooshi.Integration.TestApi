@@ -33,3 +33,22 @@ $env:BankOfCyprus__ClientSecret = "<client-secret>"
 The development-only authentication probe is `POST /api/hackathon/boc/auth/test`. It verifies a client-credentials token request and returns metadata only; it never returns the access token.
 
 The application token is cached in memory and refreshed 60 seconds before it expires. Never add credentials or access tokens to source control, logs, or diagnostics.
+
+## Subscriptions
+
+The Hackathon API exposes the Bank of Cyprus Sandbox subscription flow at `POST /v1/subscriptions` and `GET /v1/subscriptions/{subscriptionId}`. Both operations obtain the cached application token automatically and add the required `Authorization`, `journeyId`, and `timeStamp` headers to the sandbox request.
+
+Create a subscription with the account permissions your customer will consent to:
+
+```json
+{
+  "accounts": {
+    "transactionHistory": true,
+    "balance": true,
+    "details": true,
+    "checkFundsAvailability": true
+  }
+}
+```
+
+`POST /v1/subscriptions` returns one subscription object. `GET /v1/subscriptions/{subscriptionId}` returns the Bank of Cyprus response array (containing the requested subscription). A returned subscription begins in a Bank of Cyprus status such as `PENDING`; it must still go through the Bank of Cyprus customer-consent and subscription-activation flow before it can be used for account APIs.
