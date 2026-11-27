@@ -1,0 +1,20 @@
+# Build output and IDE state
+**/bin/
+**/obj/
+.vs/
+TestResults/
+
+# Source control and local configuration
+.git/
+.gitignore
+Dockerfile
+.dockerignore
+**/appsettings.*.local.json
+**/secrets.json
+**/.env
+**/.env.*
+
+# Documentation and local artifacts not needed to build the image
+README.md
+**/*.user
+**/*.suo

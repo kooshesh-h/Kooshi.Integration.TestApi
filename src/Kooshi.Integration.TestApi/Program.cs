@@ -39,7 +39,7 @@ builder.Services.AddMockCardDemo(builder.Configuration);
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Demo"))
 {
     app.UseSwagger();
     app.UseSwaggerUI();

@@ -12,6 +12,44 @@ dotnet run --project .\src\Kooshi.Integration.TestApi
 - Development OpenAPI JSON: `/swagger/v1/swagger.json`
 - Development Swagger UI: `/swagger`
 
+## Docker deployment
+
+Build the Release image from the repository root:
+
+```powershell
+docker build --tag kooshi-integration-test-api:latest .
+```
+
+The container listens on port `8080`. Supply all deployment configuration at runtime; do not put credentials, User Secrets, or a secrets file in the image. For the Kooshi VPS, provide these values through its deployment secret store (or an uncommitted environment file):
+
+```text
+ASPNETCORE_ENVIRONMENT=Demo
+BankOfCyprus__BaseUrl=https://<verified-sandbox-host>/
+BankOfCyprus__ClientId=<client-id>
+BankOfCyprus__ClientSecret=<client-secret>
+BankOfCyprus__RedirectUri=https://your-app.example/v1/auth/callback
+DemoCards__Enabled=true
+DemoCards__EnabledEnvironments__0=Demo
+DemoCards__ApiKey=<demo-api-key>
+```
+
+Run it locally with the same variables (replace the placeholders, or use your VPS secret injection mechanism):
+
+```powershell
+docker run --rm --publish 8080:8080 `
+  --env ASPNETCORE_ENVIRONMENT=Demo `
+  --env BankOfCyprus__BaseUrl="https://<verified-sandbox-host>/" `
+  --env BankOfCyprus__ClientId="<client-id>" `
+  --env BankOfCyprus__ClientSecret="<client-secret>" `
+  --env BankOfCyprus__RedirectUri="https://your-app.example/v1/auth/callback" `
+  --env DemoCards__Enabled=true `
+  --env DemoCards__EnabledEnvironments__0=Demo `
+  --env DemoCards__ApiKey="<demo-api-key>" `
+  kooshi-integration-test-api:latest
+```
+
+In the explicitly configured `Demo` environment, Swagger remains available at `/swagger`; it is not enabled for the default production environment. The mock-card routes additionally require all three `DemoCards` settings above. Health is available at `GET /health`.
+
 ## Bank of Cyprus configuration
 
 Set secrets outside source control. For local development, initialize the existing User Secrets ID and set the values below (substitute your Bank of Cyprus sandbox credentials):
