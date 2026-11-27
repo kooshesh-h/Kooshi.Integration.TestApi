@@ -91,7 +91,18 @@ dotnet run --project .\src\Kooshi.Integration.TestApi
 
 Copy the value shown for `DemoCards:ApiKey` into the `DemoApiKey` authorization dialog; Swagger sends it as `X-Demo-Api-Key`.
 
-- `GET /v1/mock/cards` — click **Try it out**, then **Execute**; copy a returned `cardId` such as `demo-card-001`.
+The demo has two deliberately fictional customers. Login requires the API key and returns an opaque customer session token that expires after 15 minutes. It is held in memory only, is not a Bank of Cyprus OAuth token, and must never be logged or committed.
+
+| Username | Password | Cards visible |
+| --- | --- | --- |
+| `elena.demo` | `Elena-Only-2026!` | `demo-card-001`, `demo-card-003` |
+| `andreas.demo` | `Andreas-Only-2026!` | `demo-card-002` |
+
+1. Call `POST /v1/mock/auth/login` with one of the above JSON request bodies. Swagger supplies `X-Demo-Api-Key` automatically after authorizing `DemoApiKey`.
+2. Copy the returned `sessionToken` into the **DemoCustomerSession** Swagger authorization dialog. Swagger sends it as `X-Demo-Customer-Session`.
+3. Use the card operations below. Every card operation requires both headers and only returns the authenticated customer's cards. Attempting to block or view transactions for another customer's card returns `404` and does not reveal ownership.
+
+- `GET /v1/mock/cards` — click **Try it out**, then **Execute**; copy one of your returned `cardId` values such as `demo-card-001`.
 - `POST /v1/mock/cards/{cardId}/block` — click **Try it out**, enter that `cardId`, then **Execute**. A repeat call remains successful and returns `Blocked`.
 - `GET /v1/mock/cards/{cardId}/transactions` — click **Try it out**, enter the same `cardId`, then **Execute** to receive up to ten newest fictional transactions.
 

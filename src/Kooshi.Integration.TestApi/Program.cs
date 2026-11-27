@@ -32,6 +32,13 @@ builder.Services.AddSwaggerGen(options =>
         In = ParameterLocation.Header,
         Description = "Demo-only API key. Mock endpoints are available only in explicitly enabled environments."
     });
+    options.AddSecurityDefinition("DemoCustomerSession", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.ApiKey,
+        Name = "X-Demo-Customer-Session",
+        In = ParameterLocation.Header,
+        Description = "Short-lived opaque session token issued by POST /v1/mock/auth/login. Demo-only; never use for Bank of Cyprus APIs."
+    });
     options.OperationFilter<DemoCardsSecurityOperationFilter>();
 });
 builder.Services.AddBankOfCyprusIntegration(builder.Configuration);
@@ -53,24 +60,41 @@ app.MapGet("/health", () => Results.Ok(new { status = "healthy" }))
 var demoCardsOptions = app.Services.GetRequiredService<IOptions<DemoCardsOptions>>().Value;
 if (demoCardsOptions.IsEnabledFor(app.Environment.EnvironmentName))
 {
+    var demoAuth = app.MapGroup("/v1/mock/auth")
+        .WithTags("Demo mock authentication");
+    demoAuth.AddEndpointFilter(new DemoApiKeyEndpointFilter(demoCardsOptions.ApiKey!));
+
+    demoAuth.MapPost("/login", (DemoCustomerLoginRequest request, IDemoCustomerSessionService sessions) =>
+    {
+        return sessions.TryLogin(request, out var session)
+            ? Results.Ok(session)
+            : Results.Problem(title: "Invalid demo customer credentials.", statusCode: StatusCodes.Status401Unauthorized);
+    })
+        .WithName("LoginMockCustomer")
+        .WithSummary("Signs in a fictional demo customer.")
+        .WithDescription("Issues a short-lived opaque demo session. This isolated endpoint never calls Bank of Cyprus. Do not log the returned token.")
+        .Produces<DemoCustomerLoginResponse>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status401Unauthorized);
+
     var demoCards = app.MapGroup("/v1/mock/cards")
         .WithTags("Demo mock cards");
 
     // Minimal APIs do not need an authentication scheme here: this narrowly scoped demo key is
     // validated at the endpoint boundary and these routes are never mapped unless explicitly enabled.
     demoCards.AddEndpointFilter(new DemoApiKeyEndpointFilter(demoCardsOptions.ApiKey!));
+    demoCards.AddEndpointFilter<DemoCustomerSessionEndpointFilter>();
 
-    demoCards.MapGet("", (IMockCardService cardService) => Results.Ok(cardService.GetCards()))
+    demoCards.MapGet("", (HttpContext context, IMockCardService cardService) => Results.Ok(cardService.GetCards(context.GetDemoCustomerId())))
         .WithName("GetMockCards")
         .WithSummary("Lists fictional demo customer cards.")
         .WithDescription("Returns cards and their associated fictional demo accounts. This endpoint never calls Bank of Cyprus.")
         .Produces<IReadOnlyList<MockCardResponse>>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status401Unauthorized);
 
-    demoCards.MapPost("/{cardId}/block", (string cardId, IMockCardService cardService) =>
+    demoCards.MapPost("/{cardId}/block", (string cardId, HttpContext context, IMockCardService cardService) =>
     {
         if (string.IsNullOrWhiteSpace(cardId)) return Results.Problem(title: "A card ID is required.", statusCode: StatusCodes.Status400BadRequest);
-        return cardService.TryBlockCard(cardId, out var card)
+        return cardService.TryBlockCard(context.GetDemoCustomerId(), cardId, out var card)
             ? Results.Ok(card)
             : Results.Problem(title: "Mock card not found.", statusCode: StatusCodes.Status404NotFound);
     })
@@ -82,10 +106,10 @@ if (demoCardsOptions.IsEnabledFor(app.Environment.EnvironmentName))
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status404NotFound);
 
-    demoCards.MapGet("/{cardId}/transactions", (string cardId, IMockCardService cardService) =>
+    demoCards.MapGet("/{cardId}/transactions", (string cardId, HttpContext context, IMockCardService cardService) =>
     {
         if (string.IsNullOrWhiteSpace(cardId)) return Results.Problem(title: "A card ID is required.", statusCode: StatusCodes.Status400BadRequest);
-        return cardService.TryGetLatestTransactions(cardId, out var transactions)
+        return cardService.TryGetLatestTransactions(context.GetDemoCustomerId(), cardId, out var transactions)
             ? Results.Ok(transactions)
             : Results.Problem(title: "Mock card not found.", statusCode: StatusCodes.Status404NotFound);
     })

@@ -24,3 +24,9 @@ public sealed record MockCardTransactionResponse(
     decimal Amount,
     string Currency,
     string TransactionType);
+
+/// <summary>Demo-only credentials for a fictional hackathon customer.</summary>
+public sealed record DemoCustomerLoginRequest(string Username, string Password);
+
+/// <summary>An opaque, short-lived session issued only by the mock demo login endpoint.</summary>
+public sealed record DemoCustomerLoginResponse(string SessionToken, DateTimeOffset ExpiresAtUtc);

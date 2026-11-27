@@ -9,6 +9,7 @@ public static class MockCardServiceCollectionExtensions
         services.AddOptions<DemoCardsOptions>()
             .Bind(configuration.GetSection(DemoCardsOptions.SectionName));
         services.AddSingleton<IMockCardService, MockCardService>();
+        services.AddSingleton<IDemoCustomerSessionService, DemoCustomerSessionService>();
         return services;
     }
 
